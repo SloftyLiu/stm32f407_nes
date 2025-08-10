@@ -641,11 +641,6 @@
           <GroupName>NES</GroupName>
           <Files>
             <File>
-              <FileName>nes_crc32.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\NES\nes_crc32.c</FilePath>
-            </File>
-            <File>
               <FileName>nes_main.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\NES\nes_main.c</FilePath>

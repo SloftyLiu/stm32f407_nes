@@ -23,7 +23,7 @@
 #define uint32 	unsigned int
 #define boolean uint8 
 
-
+//#define NO_SRAMEX
 
 //nes信息头结构体
 typedef struct

@@ -70,15 +70,23 @@ u8 nes_load_rom(void)
 			VROM_banks=p+16+(RomHeader->num_16k_rom_banks*0x4000);
 #if	NES_RAM_SPEED==1	//1:内存占用小 0:速度快	 
 			VROM_tiles=VROM_banks;	 
-#else  
+#else
+#ifdef NO_SRAMEX			
+			VROM_tiles=mymalloc(SRAMIN,RomHeader->num_8k_vrom_banks*8*1024);//这里可能申请多达1MB内存!!!
+#else
 			VROM_tiles=mymalloc(SRAMEX,RomHeader->num_8k_vrom_banks*8*1024);//这里可能申请多达1MB内存!!!
+#endif
 			if(VROM_tiles==0)VROM_tiles=VROM_banks;//内存不够用的情况下,尝试VROM_titles与VROM_banks共用内存			
 			compile(RomHeader->num_8k_vrom_banks*8*1024/16,VROM_banks,VROM_tiles);  
 #endif	
 		}else 
 		{
 			VROM_banks=mymalloc(SRAMIN,8*1024);
+#ifdef NO_SRAMEX	
+			VROM_tiles=mymalloc(SRAMIN,8*1024);
+#else
 			VROM_tiles=mymalloc(SRAMEX,8*1024);
+#endif
 			if(!VROM_banks||!VROM_tiles)res=1;
 		}  	
 		VROM_1K_SIZE = RomHeader->num_8k_vrom_banks * 8;
@@ -137,12 +145,20 @@ void nes_sram_free(void)
 	myfree(SRAMIN,apu);	
 	myfree(SRAMIN,wave_buffers);	
 	myfree(SRAMIN,i2sbuf1);	
-	myfree(SRAMIN,i2sbuf2);	 
-	myfree(SRAMEX,romfile);	  
+	myfree(SRAMIN,i2sbuf2);
+#ifdef NO_SRAMEX
+	myfree(SRAMIN,romfile);
+#else
+	myfree(SRAMEX,romfile);
+#endif	
 	if((VROM_tiles!=VROM_banks)&&VROM_banks&&VROM_tiles)//如果分别为VROM_banks和VROM_tiles申请了内存,则释放
 	{
 		myfree(SRAMIN,VROM_banks);
-		myfree(SRAMEX,VROM_tiles);		 
+#ifdef NO_SRAMEX
+		myfree(SRAMIN,VROM_tiles);		 
+#else
+		myfree(SRAMEX,VROM_tiles);
+#endif
 	}
 	switch (MapperNo)//释放map内存
 	{
@@ -214,7 +230,11 @@ u8 nes_sram_malloc(u32 romsize)
 	wave_buffers=mymalloc(SRAMIN,APU_PCMBUF_SIZE*2);
 	i2sbuf1=mymalloc(SRAMIN,APU_PCMBUF_SIZE*4+10);
 	i2sbuf2=mymalloc(SRAMIN,APU_PCMBUF_SIZE*4+10);
- 	romfile=mymalloc(SRAMEX,romsize);			//申请游戏rom空间,等于nes文件大小 
+#ifdef NO_SRAMEX
+ 	romfile=mymalloc(SRAMIN,romsize);			//申请游戏rom空间,等于nes文件大小
+#else
+	romfile=mymalloc(SRAMEX,romsize);
+#endif
 
 	if(i==64||!NES_RAM||!NES_SRAM||!RomHeader||!NES_Mapper||!spr_ram||!ppu||!apu||!wave_buffers||!i2sbuf1||!i2sbuf2||!romfile)
 	{
@@ -302,7 +322,7 @@ void nes_set_window(void)
  		xoff=0;  
 	}	
 	yoff=0;//屏幕高度 
-	LCD_Set_Window(xoff,yoff,lcdwidth,lcdheight);//让NES始终在屏幕的正中央显示
+	LCD_Set_Window(xoff,yoff,lcdwidth,lcdheight);
 	LCD_SetCursor(xoff,yoff);
 	LCD_WriteRAM_Prepare();//写入LCD RAM的准备   
 }
@@ -358,7 +378,7 @@ void debug_6502(u16 reg0,u8 reg1)
 
 void nes_apu_fill_buffer(int samples,u16* wavebuf)
 {
-	
+
 }
 
 int nes_sound_open(int samples_per_sync,int sample_rate) 

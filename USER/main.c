@@ -26,11 +26,15 @@ int main(void)
 	LED_Init();						//初始化LED	
 	KEY_Init();						//初始化KEY
 	LCD_Init();                     //初始化LCD
+#ifndef NO_SRAMEX
 	SRAM_Init();					//初始化外部SRAM  
+#endif
 	W25QXX_Init();				    //初始化W25Q256
 	
 	my_mem_init(SRAMIN);			//初始化内部内存池
+#ifndef NO_SRAMEX
 	my_mem_init(SRAMEX);			//初始化外部内存池
+#endif	
 
    	POINT_COLOR=RED;
     
@@ -55,7 +59,7 @@ int main(void)
 		LED0=!LED0;//DS0闪烁
 	}
 	LCD_Clear(BLACK);	
-	nes_load("0:/test.nes");
+	nes_load("0:/game.nes");
 	while(1)
 	{
 		t++; 
